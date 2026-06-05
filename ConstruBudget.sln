@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConstruBudget.Domain", "ConstruBudget.Domain\ConstruBudget.Domain.csproj", "{2C90AD89-04AF-475D-9BD7-9623541442E7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConstruBudget.DataAccess", "ConstruBudget.DataAccess\ConstruBudget.DataAccess.csproj", "{905302DB-B848-4217-85A9-3606F217F10A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConstruBudget.API", "ConstruBudget.API\ConstruBudget.API.csproj", "{B2B6529D-F7BE-43F7-9ED4-043FEEAA867A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2C90AD89-04AF-475D-9BD7-9623541442E7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C90AD89-04AF-475D-9BD7-9623541442E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C90AD89-04AF-475D-9BD7-9623541442E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C90AD89-04AF-475D-9BD7-9623541442E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{905302DB-B848-4217-85A9-3606F217F10A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{905302DB-B848-4217-85A9-3606F217F10A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{905302DB-B848-4217-85A9-3606F217F10A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{905302DB-B848-4217-85A9-3606F217F10A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2B6529D-F7BE-43F7-9ED4-043FEEAA867A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2B6529D-F7BE-43F7-9ED4-043FEEAA867A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2B6529D-F7BE-43F7-9ED4-043FEEAA867A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2B6529D-F7BE-43F7-9ED4-043FEEAA867A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
