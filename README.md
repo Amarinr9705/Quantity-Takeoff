@@ -4,11 +4,56 @@ Sistema web para presupuestación de proyectos de construcción.
 
 ## Requisitos previos
 
-| Herramienta | Versión mínima |
-|-------------|----------------|
-| .NET SDK | 8.0.x |
-| SQL Server LocalDB | Incluido en Visual Studio o instalable por separado |
-| Node.js | 18+ |
+| Herramienta | Versión | Para qué |
+|-------------|---------|----------|
+| **.NET SDK** | 8.0.x | Compilar y correr la API. El SDK (no solo el runtime) es obligatorio para `dotnet run`. |
+| **SQL Server LocalDB** | 2019 o 2022 (v15/v16) | Motor de base de datos. La app conecta a la instancia `(localdb)\MSSQLLocalDB`. |
+| **Node.js** | 18+ | Compilar y correr el frontend. |
+
+> [!IMPORTANT]
+> La connection string del proyecto apunta a `(localdb)\MSSQLLocalDB`
+> (ver `ConstruBudget.API/appsettings.json`). Por eso alcanza con **LocalDB**:
+> NO hace falta instalar SQL Server completo (Express/Developer). LocalDB es un
+> motor liviano que arranca bajo demanda y se apaga solo. La instancia
+> `MSSQLLocalDB` solo existe en LocalDB 2014 o superior — las versiones 2012 (v11)
+> NO sirven.
+
+### Instalación de requisitos (Windows)
+
+```powershell
+# 1) .NET SDK 8
+winget install Microsoft.DotNet.SDK.8
+
+# 2) Node.js LTS (si no lo tenés)
+winget install OpenJS.NodeJS.LTS
+```
+
+**3) SQL Server LocalDB.** No existe paquete winget para LocalDB solo. Se obtiene
+con el instalador de SQL Server 2022 Express, pidiéndole únicamente el medio de
+LocalDB:
+
+```powershell
+# Descargar el bootstrapper de SQL 2022 Express (~4 MB)
+$exe = "$env:TEMP\SQL2022-SSEI-Expr.exe"
+Invoke-WebRequest "https://download.microsoft.com/download/5/1/4/5145fe04-4d30-4b85-b0d1-39533663a2f1/SQL2022-SSEI-Expr.exe" -OutFile $exe -UseBasicParsing
+# Si el link cambia, descargá "SQL Server 2022 Express" desde el sitio oficial:
+# https://www.microsoft.com/en-us/download/details.aspx?id=104781
+
+# Extraer SOLO el medio de LocalDB y luego instalar el .msi resultante
+& $exe /Action=Download /MediaType=LocalDB /MediaPath="$env:TEMP\localdb" /Quiet
+$msi = Get-ChildItem "$env:TEMP\localdb" -Recurse -Filter SqlLocalDB.msi | Select-Object -First 1
+msiexec /i "$($msi.FullName)" /qn IACCEPTSQLLOCALDBLICENSETERMS=YES
+```
+
+Crear y arrancar la instancia que usa la app (la ruta `160` es SQL 2022; usá `150` si instalaste 2019):
+
+```powershell
+& "C:\Program Files\Microsoft SQL Server\160\Tools\Binn\SqlLocalDB.exe" create MSSQLLocalDB
+& "C:\Program Files\Microsoft SQL Server\160\Tools\Binn\SqlLocalDB.exe" start MSSQLLocalDB
+```
+
+> Reabrí la terminal después de instalar el SDK para que tome el `PATH`.
+> Verificá con `dotnet --list-sdks` (debe listar un `8.0.x`).
 
 ## Levantar el backend (API)
 
@@ -34,6 +79,15 @@ npm run dev
 ```
 
 - **URL:** http://localhost:5173
+
+## Solución de problemas
+
+| Error | Causa | Solución |
+|-------|-------|----------|
+| `A compatible .NET SDK was not found` / `Requested SDK version: 8.0.x` | No hay SDK instalado (quizás solo el runtime). | Instalar el .NET SDK 8 y reabrir la terminal. |
+| `error: 52 - Unable to locate a Local Database Runtime installation` | LocalDB no está instalado. | Instalar LocalDB (ver paso 3 de requisitos). |
+| La app no conecta aunque LocalDB está instalado | Solo tenés LocalDB 2012 (instancia `v11.0`), no `MSSQLLocalDB`. | Instalar LocalDB 2019/2022 y crear la instancia `MSSQLLocalDB`. |
+| `Cannot open database "ConstruBudgetDb"` en el primer arranque | La instancia LocalDB no está iniciada. | `SqlLocalDB start MSSQLLocalDB` y volver a correr. |
 
 ## Estructura del proyecto
 

@@ -1,10 +1,10 @@
 using ConstruBudget.API.Mappings;
 using ConstruBudget.API.Middleware;
-using ConstruBudget.API.Services;
 using ConstruBudget.DataAccess.Context;
 using ConstruBudget.DataAccess.Repositories;
 using ConstruBudget.DataAccess.Seeders;
 using ConstruBudget.Domain.Interfaces;
+using ConstruBudget.Domain.Services;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
@@ -40,9 +40,14 @@ builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepositor
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IActivityRepository, ActivityRepository>();
 
-// Servicios de dominio (implementados en la capa API)
-builder.Services.AddScoped<IBudgetService, BudgetService>();
+// Servicios de dominio (implementados en la capa Domain)
+builder.Services.AddScoped<IChapterService, ChapterService>();
+builder.Services.AddScoped<IClientService, ClientService>();
+builder.Services.AddScoped<IMaterialService, MaterialService>();
+builder.Services.AddScoped<IActivityService, ActivityService>();
+builder.Services.AddScoped<IProjectActivityService, ProjectActivityService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IBudgetService, BudgetService>();
 
 // ---------------------------------------------------------------- AutoMapper
 builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());

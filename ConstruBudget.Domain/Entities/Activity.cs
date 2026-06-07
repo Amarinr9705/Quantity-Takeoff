@@ -6,7 +6,7 @@ namespace ConstruBudget.Domain.Entities;
 /// Actividad predefinida de construcción (ej: "Muro en bloque").
 /// Pertenece a un capítulo y consume materiales según un rendimiento.
 /// </summary>
-public class Activity
+public class Activity : AuditBase
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

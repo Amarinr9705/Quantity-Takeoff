@@ -3,7 +3,7 @@ using ConstruBudget.Domain.Exceptions;
 using ConstruBudget.Domain.Interfaces;
 using ConstruBudget.Domain.Models;
 
-namespace ConstruBudget.API.Services;
+namespace ConstruBudget.Domain.Services;
 
 /// <summary>
 /// Calcula materiales y costos de un proyecto a partir de las cantidades de obra

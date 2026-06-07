@@ -3,7 +3,7 @@ namespace ConstruBudget.Domain.Entities;
 /// <summary>
 /// Cliente dueño de uno o más proyectos.
 /// </summary>
-public class Client
+public class Client : AuditBase
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

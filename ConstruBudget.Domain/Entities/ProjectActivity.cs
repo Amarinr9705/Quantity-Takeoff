@@ -4,7 +4,7 @@ namespace ConstruBudget.Domain.Entities;
 /// Cantidad de obra de una actividad dentro de un proyecto
 /// (ej: 85 m² de "Muro en bloque" en el proyecto X).
 /// </summary>
-public class ProjectActivity
+public class ProjectActivity : AuditBase
 {
     public int Id { get; set; }
 

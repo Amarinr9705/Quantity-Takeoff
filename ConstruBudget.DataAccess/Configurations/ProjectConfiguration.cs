@@ -24,10 +24,6 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
 
         builder.Property(p => p.ClientId).IsRequired();
 
-        // Valor por defecto en BD para la fecha de creación
-        builder.Property(p => p.CreatedAt)
-            .HasDefaultValueSql("GETUTCDATE()");
-
         // 1:N Project -> ProjectActivity, Cascade (borrar proyecto borra sus cantidades)
         builder.HasMany(p => p.ProjectActivities)
             .WithOne(pa => pa.Project)

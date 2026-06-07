@@ -6,13 +6,12 @@ namespace ConstruBudget.Domain.Entities;
 /// Proyecto de construcción de un cliente. Contiene las cantidades de obra
 /// (ProjectActivity) y los presupuestos generados (Budget).
 /// </summary>
-public class Project
+public class Project : AuditBase
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Address { get; set; }
     public ProjectStatus Status { get; set; } = ProjectStatus.Draft;
-    public DateTime CreatedAt { get; set; }
 
     public int ClientId { get; set; }
 

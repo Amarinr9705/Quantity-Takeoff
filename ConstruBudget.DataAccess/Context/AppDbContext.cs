@@ -27,5 +27,44 @@ public class AppDbContext : DbContext
 
         // Aplica todas las IEntityTypeConfiguration de este ensamblado.
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+        // Auditoría: para toda entidad que herede de AuditBase, CreatedAt usa un
+        // default en BD (GETUTCDATE). Así las filas existentes se rellenan al migrar.
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                     .Where(t => typeof(AuditBase).IsAssignableFrom(t.ClrType)))
+        {
+            modelBuilder.Entity(entityType.ClrType)
+                .Property(nameof(AuditBase.CreatedAt))
+                .HasDefaultValueSql("GETUTCDATE()");
+        }
+    }
+
+    public override int SaveChanges()
+    {
+        StampAudit();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        StampAudit();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Estampa CreatedAt al insertar y UpdatedAt al modificar, para toda entidad
+    /// auditable. Centraliza la auditoría: ningún servicio ni repositorio se ocupa.
+    /// </summary>
+    private void StampAudit()
+    {
+        var now = DateTime.UtcNow;
+
+        foreach (var entry in ChangeTracker.Entries<AuditBase>())
+        {
+            if (entry.State == EntityState.Added)
+                entry.Entity.CreatedAt = now;
+            else if (entry.State == EntityState.Modified)
+                entry.Entity.UpdatedAt = now;
+        }
     }
 }

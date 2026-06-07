@@ -48,6 +48,7 @@ public class MappingProfile : Profile
             .ForCtorParam("ChapterName", opt => opt.MapFrom(pa =>
                 pa.Activity != null && pa.Activity.Chapter != null ? pa.Activity.Chapter.Name : string.Empty));
         CreateMap<CreateProjectActivityRequest, ProjectActivity>();
+        CreateMap<UpdateProjectActivityRequest, ProjectActivity>();
 
         // -------------------------------------------------- Budget (cabecera)
         CreateMap<Budget, BudgetHeaderResponse>();

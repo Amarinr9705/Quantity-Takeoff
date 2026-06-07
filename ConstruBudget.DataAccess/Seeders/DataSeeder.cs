@@ -202,7 +202,6 @@ public static class DataSeeder
             Name = "Casa Familia García",
             Address = "Calle 10 # 20-30, Medellín",
             Status = ProjectStatus.Active,
-            CreatedAt = DateTime.UtcNow,
             ClientId = client.Id
         };
         db.Projects.Add(project);

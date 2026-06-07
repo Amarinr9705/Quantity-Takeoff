@@ -92,6 +92,15 @@ export default function ProjectDetailPage() {
   const usedActivityIds = new Set(activities.map(a => a.activityId))
   const availableCatalog = catalog.filter(a => !usedActivityIds.has(a.id))
 
+  let selectedUnit = availableCatalog.find(a => a.id === parseInt(addForm.activityId))?.unit || ''
+
+  const catalogByChapter = availableCatalog.reduce((groups, activity) => {
+    const group = groups.get(activity.chapterId) ?? { chapterName: activity.chapterName, items: [] }
+    group.items.push(activity)
+    groups.set(activity.chapterId, group)
+    return groups
+  }, new Map())
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
@@ -181,8 +190,12 @@ export default function ProjectDetailPage() {
               <select required value={addForm.activityId} onChange={e => setAddForm({ ...addForm, activityId: e.target.value })}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
                 <option value="">Seleccionar...</option>
-                {availableCatalog.map(a => (
-                  <option key={a.id} value={a.id}>{a.chapterName} › {a.name} ({a.unit})</option>
+                {[...catalogByChapter].map(([chapterId, group]) => (
+                  <optgroup key={chapterId} label={group.chapterName}>
+                    {group.items.map(a => (
+                      <option key={a.id} value={a.id}>{a.name} ({a.unit})</option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
               {availableCatalog.length === 0 && (
@@ -190,8 +203,8 @@ export default function ProjectDetailPage() {
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
-              <input required type="number" min="0.0001" step="any" value={addForm.quantity}
+              <label className="block text-sm font-medium text-gray-700 mb-1">Cantidad {selectedUnit && `(${selectedUnit})`}</label>
+              <input required type="number" min="1" step="any" value={addForm.quantity}
                 onChange={e => setAddForm({ ...addForm, quantity: e.target.value })}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
             </div>
@@ -260,8 +273,8 @@ function BudgetDisplay({ budget }) {
           <div className="space-y-1">
             {budget.materialTotals.map((mt, i) => (
               <div key={i} className="flex items-center justify-between text-sm">
-                <span className="text-gray-700">{mt.materialName} <span className="text-gray-400">({mt.totalQuantity} {mt.unit})</span></span>
-                <span className="font-medium text-gray-800">{formatCOP(mt.totalCost)}</span>
+                <span className="text-gray-700">{mt.materialName} <span className="text-gray-400">({mt.quantity} {mt.unit})</span></span>
+                <span className="font-medium text-gray-800">{formatCOP(mt.subtotal)}</span>
               </div>
             ))}
           </div>

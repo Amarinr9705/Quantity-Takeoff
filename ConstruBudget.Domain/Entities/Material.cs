@@ -5,7 +5,7 @@ namespace ConstruBudget.Domain.Entities;
 /// <summary>
 /// Material de construcción con su precio unitario (editable desde la UI).
 /// </summary>
-public class Material
+public class Material : AuditBase
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

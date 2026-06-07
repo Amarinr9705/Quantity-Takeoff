@@ -3,7 +3,7 @@ namespace ConstruBudget.Domain.Entities;
 /// <summary>
 /// Capítulo de obra (ej: Cimentación, Estructura). Agrupa actividades.
 /// </summary>
-public class Chapter
+public class Chapter : AuditBase
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
