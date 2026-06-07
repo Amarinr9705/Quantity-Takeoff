@@ -8,7 +8,7 @@ Sistema web para presupuestación de proyectos de construcción.
 |-------------|---------|----------|
 | **.NET SDK** | 8.0.x | Compilar y correr la API. El SDK (no solo el runtime) es obligatorio para `dotnet run`. |
 | **SQL Server LocalDB** | 2019 o 2022 (v15/v16) | Motor de base de datos. La app conecta a la instancia `(localdb)\MSSQLLocalDB`. |
-| **Node.js** | 18+ | Compilar y correr el frontend. |
+| **Node.js** | 20.19+ o 22.12+ | Compilar y correr el frontend (requerido por Vite 8). |
 
 > [!IMPORTANT]
 > La connection string del proyecto apunta a `(localdb)\MSSQLLocalDB`
@@ -97,7 +97,7 @@ npm run dev
 ├── global.json                    # Fija SDK a .NET 8
 ├── ConstruBudget.Domain/          # Entidades, interfaces, excepciones, modelos de resultado
 ├── ConstruBudget.DataAccess/      # DbContext, configuraciones EF Core, repositorios, seeder
-├── ConstruBudget.API/             # Controllers, DTOs, validadores, servicios, middleware
+├── ConstruBudget.API/             # Controllers, DTOs, validadores, middleware
 └── construbudget-frontend/        # React + Vite + Tailwind CSS
 ```
 
@@ -106,14 +106,14 @@ npm run dev
 ### Backend — capas limpias
 
 ```
-Requests → Controllers → Services / Repositories → Domain
+Requests → Controllers → Services → Repositories → Domain
                ↓
            AutoMapper → DTOs → Response
 ```
 
-- **Domain**: núcleo puro sin dependencias externas. Define entidades, enums, interfaces de repositorios y servicios, y modelos de resultado del presupuesto.
-- **DataAccess**: implementa repositorios con EF Core, configuraciones Fluent API, y el seeder idempotente.
-- **API**: controllers REST, DTOs, validación con FluentValidation, servicios de dominio, middleware de excepciones.
+- **Domain**: núcleo puro sin dependencias externas. Define entidades, enums, interfaces de repositorios y servicios, modelos de resultado del presupuesto, e **implementa los servicios de negocio**.
+- **DataAccess**: implementa repositorios con EF Core, configuraciones Fluent API, el seeder idempotente, y la auditoría centralizada (`CreatedAt`/`UpdatedAt` estampados en `SaveChanges`).
+- **API**: controllers REST, DTOs, validación con FluentValidation y middleware de excepciones. Los controllers dependen **solo de servicios**, nunca de repositorios.
 
 ### Frontend — por features
 
@@ -151,26 +151,44 @@ src/
 ## Endpoints principales
 
 ```
-GET    /api/Projects                 Lista de proyectos
-POST   /api/Projects                 Crear proyecto
-GET    /api/Projects/{id}            Detalle del proyecto
-PUT    /api/Projects/{id}            Actualizar proyecto
-DELETE /api/Projects/{id}            Eliminar proyecto
-GET    /api/Projects/{id}/activities Actividades del proyecto
-POST   /api/Projects/{id}/budget     Generar presupuesto
-GET    /api/Projects/{id}/budget     Último presupuesto
+GET    /api/Projects                  Lista de proyectos
+POST   /api/Projects                  Crear proyecto
+GET    /api/Projects/{id}             Detalle del proyecto
+PUT    /api/Projects/{id}             Actualizar proyecto
+DELETE /api/Projects/{id}             Eliminar proyecto
+GET    /api/Projects/{id}/activities  Actividades del proyecto
+POST   /api/Projects/{id}/budget      Generar presupuesto
+GET    /api/Projects/{id}/budget      Último presupuesto
 
-POST   /api/ProjectActivities        Agregar actividad a proyecto
-PUT    /api/ProjectActivities/{id}   Actualizar cantidad/notas
-DELETE /api/ProjectActivities/{id}   Quitar actividad
+GET    /api/ProjectActivities/{id}    Detalle de cantidad de obra
+POST   /api/ProjectActivities         Agregar actividad a proyecto
+PUT    /api/ProjectActivities/{id}    Actualizar cantidad/notas
+DELETE /api/ProjectActivities/{id}    Quitar actividad
 
-GET    /api/Materials                Catálogo de materiales
-POST   /api/Materials                Crear material
-PUT    /api/Materials/{id}/price     Actualizar precio
+GET    /api/Materials                 Catálogo de materiales
+GET    /api/Materials/{id}            Detalle de material
+POST   /api/Materials                 Crear material
+PUT    /api/Materials/{id}            Actualizar material
+PUT    /api/Materials/{id}/price      Actualizar precio
+DELETE /api/Materials/{id}            Eliminar material
 
-GET    /api/Activities               Catálogo de actividades
-GET    /api/Chapters                 Catálogo de capítulos
-GET    /api/Clients                  Lista de clientes
+GET    /api/Activities                Catálogo de actividades
+GET    /api/Activities/{id}           Detalle de actividad
+POST   /api/Activities                Crear actividad
+PUT    /api/Activities/{id}           Actualizar actividad
+DELETE /api/Activities/{id}           Eliminar actividad
+
+GET    /api/Chapters                  Catálogo de capítulos
+GET    /api/Chapters/{id}             Detalle de capítulo
+POST   /api/Chapters                  Crear capítulo
+PUT    /api/Chapters/{id}             Actualizar capítulo
+DELETE /api/Chapters/{id}             Eliminar capítulo
+
+GET    /api/Clients                   Lista de clientes
+GET    /api/Clients/{id}              Detalle de cliente
+POST   /api/Clients                   Crear cliente
+PUT    /api/Clients/{id}              Actualizar cliente
+DELETE /api/Clients/{id}              Eliminar cliente
 ```
 
 ## Tecnologías
