@@ -222,10 +222,40 @@ public static class DataSeeder
             });
         }
 
-        AddActivity("Muro en bloque", 85m, "Muros de fachada y divisiones");
-        AddActivity("Columna", 40m, "Columnas de primer piso");
-        AddActivity("Pañete", 120m);
-        AddActivity("Piso cerámico", 60m, "Áreas sociales");
+        // Casa de un piso (~60 m²). Cantidades de referencia que recorren toda la
+        // obra: de la cimentación a los acabados e instalaciones.
+
+        // Cimentación
+        AddActivity("Zapatas", 9m, "Una por columna");
+        AddActivity("Viga de cimentación", 42m, "Perímetro + ejes internos");
+        AddActivity("Placa de cimentación", 60m, "Área construida en planta");
+
+        // Estructura
+        AddActivity("Columna", 24m, "9 columnas, altura ~2.7 m");
+        AddActivity("Viga", 38m, "Vigas de amarre perimetrales");
+
+        // Mampostería
+        AddActivity("Muro en bloque", 95m, "Fachadas y divisiones internas");
+        AddActivity("Muro en ladrillo", 12m, "Fachada principal a la vista");
+
+        // Cubierta
+        AddActivity("Estructura en madera", 70m, "Cerchas y correas");
+        AddActivity("Instalación de tejas", 70m);
+
+        // Acabados
+        AddActivity("Pañete", 180m, "Muros por ambas caras");
+        AddActivity("Estuco", 150m, "Áreas interiores");
+        AddActivity("Pintura", 150m);
+        AddActivity("Piso cerámico", 50m, "Áreas sociales y alcobas");
+        AddActivity("Enchape", 25m, "Baños y cocina");
+
+        // Instalaciones hidráulicas
+        AddActivity("Red de agua", 35m);
+        AddActivity("Punto sanitario", 4m, "Baño, cocina y lavadero");
+
+        // Instalaciones eléctricas
+        AddActivity("Salida/toma eléctrica", 18m);
+        AddActivity("Canalización", 60m);
 
         db.SaveChanges();
     }

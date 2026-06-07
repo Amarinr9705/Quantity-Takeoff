@@ -1,11 +1,21 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { getProject, getProjectActivities, generateBudget, getBudget } from '../../api/projects'
+import { getProject, updateProject, getProjectActivities, generateBudget, getBudget } from '../../api/projects'
 import { getActivities } from '../../api/activities'
 import { addActivity, deleteActivity } from '../../api/projectActivities'
 import { formatCOP, formatDate } from '../../utils/format'
 import Modal from '../../components/Modal'
 import ErrorAlert from '../../components/ErrorAlert'
+
+const STATUS_LABEL = { Draft: 'Borrador', Active: 'Activo', Completed: 'Completado' }
+
+// Máquina de estados del proyecto: cada estado ofrece su única transición válida.
+// Debe coincidir con las reglas del backend (ProjectService.ValidateStatusTransition).
+const STATUS_TRANSITION = {
+  Draft: { next: 'Active', label: 'Activar proyecto' },
+  Active: { next: 'Completed', label: 'Marcar como completado' },
+  Completed: { next: 'Active', label: 'Reactivar proyecto' },
+}
 
 export default function ProjectDetailPage() {
   const { id } = useParams()
@@ -19,6 +29,7 @@ export default function ProjectDetailPage() {
   const [addForm, setAddForm] = useState({ activityId: '', quantity: '', notes: '' })
   const [saving, setSaving] = useState(false)
   const [generating, setGenerating] = useState(false)
+  const [changingStatus, setChangingStatus] = useState(false)
 
   const loadAll = useCallback(async () => {
     setLoading(true)
@@ -86,6 +97,24 @@ export default function ProjectDetailPage() {
     }
   }
 
+  const handleChangeStatus = async (nextStatus) => {
+    setChangingStatus(true)
+    setError('')
+    try {
+      const updated = await updateProject(id, {
+        name: project.name,
+        address: project.address,
+        status: nextStatus,
+        clientId: project.clientId,
+      })
+      setProject(updated)
+    } catch (err) {
+      setError(err.response?.data?.error ?? 'Error al cambiar el estado')
+    } finally {
+      setChangingStatus(false)
+    }
+  }
+
   if (loading) return <p className="text-gray-500 text-center py-16">Cargando...</p>
   if (!project) return <p className="text-red-500 text-center py-16">Proyecto no encontrado</p>
 
@@ -103,17 +132,28 @@ export default function ProjectDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Link to="/" className="text-amber-600 hover:text-amber-800 text-sm">← Proyectos</Link>
-        <span className="text-gray-300">/</span>
-        <h1 className="text-2xl font-bold text-gray-800">{project.name}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Link to="/" className="text-amber-600 hover:text-amber-800 text-sm">← Proyectos</Link>
+          <span className="text-gray-300">/</span>
+          <h1 className="text-2xl font-bold text-gray-800">{project.name}</h1>
+        </div>
+        {STATUS_TRANSITION[project.status] && (
+          <button
+            onClick={() => handleChangeStatus(STATUS_TRANSITION[project.status].next)}
+            disabled={changingStatus}
+            className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-1.5 rounded-lg text-sm font-medium transition disabled:opacity-50"
+          >
+            {changingStatus ? 'Cambiando...' : STATUS_TRANSITION[project.status].label}
+          </button>
+        )}
       </div>
 
       <ErrorAlert message={error} />
 
       <div className="grid md:grid-cols-3 gap-4 text-sm">
         <InfoCard label="Cliente" value={project.clientName} />
-        <InfoCard label="Estado" value={project.status} />
+        <InfoCard label="Estado" value={STATUS_LABEL[project.status] ?? project.status} />
         <InfoCard label="Creado" value={formatDate(project.createdAt)} />
         {project.address && <InfoCard label="Dirección" value={project.address} />}
       </div>
